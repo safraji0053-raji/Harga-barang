@@ -23,6 +23,8 @@ jobs:
 
       - name: Siapkan Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '14742923'
 
       - name: Instal Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
@@ -30,7 +32,12 @@ jobs:
       - name: Ekstrak project
         run: |
           unzip -q KasirSembako-Android-Project.zip -d unpacked
-          cp -R unpacked/KasirSembako/. .
+          ROOT_DIR="$(find unpacked -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | sed 's#/[^/]*$##')"
+          if [ -z "$ROOT_DIR" ]; then
+            echo "File Gradle project tidak ditemukan"
+            exit 1
+          fi
+          cp -a "$ROOT_DIR"/. .
 
       - name: Siapkan Gradle
         uses: gradle/actions/setup-gradle@v4
